@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watt Wave | Hydro-Turbine Tech</title>
+  <style>
+    /* --- DESIGN SYSTEM --- */
+    :root {
+      --bg: #050b14;
+      --pipe-color: #1a2a40;
+      --metal: #8899a6;
+      --primary: #00d4ff;
+      --accent: #00ffaa;
+      --text: #e6f0ff;
+      --muted: #9fb3d1;
+    }
+
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* --- NAVIGATION --- */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5,11,20,0.85);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .logo { font-weight: 800; font-size: 24px; letter-spacing: -0.5px; color: var(--primary); }
+    
+    nav { display: flex; gap: 30px; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: 0.3s;
+    }
+    nav a:hover { color: var(--text); }
+    
+    @media (max-width: 600px) {
+      nav { gap: 15px; font-size: 12px; }
+      header { padding: 15px 20px; }
+    }
+
+    section {
+      min-height: 100vh;
+      padding: 120px 40px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); margin: 0 0 20px; line-height: 1.1; }
+    h2 { font-size: clamp(2rem, 4vw, 2.5rem); color: var(--primary); margin-bottom: 20px; text-align: center; }
+    h3 { color: var(--accent); margin-top: 0; font-size: 1.5rem;}
+    p.lead { font-size: 1.1rem; color: var(--muted); max-width: 700px; text-align: center; line-height: 1.6; margin-bottom: 40px;}
+
+    /* --- HERO --- */
+    #home {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      text-align: left;
+    }
+    @media (max-width: 900px) { #home { grid-template-columns: 1fr; text-align: center; } }
+    
+    .btn {
+      display: inline-block;
+      padding: 16px 32px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: #000;
+      text-decoration: none;
+      font-weight: 800;
+      border-radius: 8px;
+      margin-top: 20px;
+      transition: 0.2s;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3); }
+
+    .visual-container { width: 100%; display: flex; justify-content: center; }
+    
+    /* Hero Canvas Style */
+    canvas {
+      width: 300px; height: 300px; max-width: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0f2546 0%, #050b14 70%);
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.8), 0 0 30px rgba(0, 212, 255, 0.2);
+    }
+
+    /* --- PROCESS --- */
+    #process { background: linear-gradient(180deg, #050b14 0%, #07162a 100%); }
+    .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; }
+    @media (max-width: 800px) { .timeline { grid-template-columns: 1fr; } }
+
+    .version-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 24px;
+      border-radius: 16px;
+      transition: 0.3s;
+    }
+    .version-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+
+    .turbine-display {
+      width: 100%; height: 350px;
+      background: radial-gradient(circle at center, #1a2a40, #050b14);
+      border-radius: 12px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(0,212,255,0.1);
+    }
+    
+    /* Process Canvas Style */
+    .turbine-display canvas {
+      width: 100%; height: 100%;
+      border-radius: 0; 
+      box-shadow: none; 
+      background: transparent;
+    }
+
+    .tag {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .tag.v1 { background: rgba(255, 255, 255, 0.1); color: var(--muted); }
+    .tag.v2 { background: rgba(0, 255, 170, 0.2); color: var(--accent); }
+
+    /* --- PRODUCTS --- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 40px; width: 100%; }
+    .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 30px; border-radius: 16px; }
+
+    footer { text-align: center; padding: 40px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.05); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ WATT WAVE</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#process">Process</a>
+    <a href="#products">Products</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<!-- HERO SECTION -->
+<section id="home">
+  <div>
+    <h1>Turn Your Pipes Into a <span style="color:var(--accent)">Power Plant</span></h1>
+    <p class="lead" style="text-align: left;">
+      Watt Wave is the first micro-turbine designed for residential water lines. Harvest energy from city water pressure and power your home for free.
+    </p>
+    <a href="#products" class="btn">Explore Tech</a>
+  </div>
+  <div class="visual-container">
+    <canvas id="turbineCanvasHero"></canvas>
+  </div>
+</section>
+
+<!-- PROCESS SECTION -->
+<section id="process">
+  <h2>Design Evolution</h2>
+  <p class="lead">Engineering efficiency through iteration. From concept to functional prototype.</p>
+  
+  <div class="timeline">
+    <!-- V1 Card (Artistic / Low Flow) -->
+    <div class="version-card">
+      <div class="turbine-display">
+        <canvas id="turbineCanvasV1"></canvas>
+      </div>
+      <span class="tag v1">V1 CONCEPT</span>
+      <h3>Low-Flow Optimized</h3>
+      <p style="color:var(--muted); line-height:1.6;">
+        Our first prototype features a lightweight, radial design optimized for lower quantities of water. It spins freely with minimal resistance, making it perfect for small-scale applications or intermittent flow.
+      </p>
+    </div>
+
+    <!-- V2 Card (Turbine / High Flow) -->
+    <div class="version-card">
+      <div class="turbine-display">
+        <canvas id="turbineCanvasV2"></canvas>
+      </div>
+      <span class="tag v2">V2 FINAL DESIGN</span>
+      <h3>High-Pressure Powerhouse</h3>
+      <p style="color:var(--muted); line-height:1.6;">
+        The final design is engineered for high quantities of water flow, such as main city pipe lines. The multi-blade configuration captures maximum energy from extreme pressure without disrupting the water supply.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS SECTION -->
+<section id="products">
+  <h2>Our Technology</h2>
+  <p class="lead">Designed for seamless integration into existing infrastructure.</p>
+  
+  <div class="grid">
+    <div class="card">
+      <h3>Residential Unit</h3>
+      <p style="color:var(--muted);">Designed for single-family homes. Installs inline before your PRV to capture energy from daily water usage, lowering your monthly electricity bill.</p>
+    </div>
+    <div class="card">
+      <h3>Commercial Unit</h3>
+      <p style="color:var(--muted);">Scaled for high-rise buildings and industrial facilities. Larger turbine arrays handle massive flow volumes, turning facility water infrastructure into a power generator.</p>
+    </div>
+    <div class="card">
+      <h3>My WattWave App</h3>
+      <p style="color:var(--muted);">Monitor your energy production in real-time. Track savings, check system health, and view your environmental impact with our intuitive dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section id="about">
+  <h2>The Mission</h2>
+  <p class="lead">
+    Millions of gallons of water flow through our cities at high pressure every day. That pressure is currently wasted by valves. Watt Wave captures that kinetic energy to create the cleanest electricity on the planet—using infrastructure that already exists.
+  </p>
+</section>
+
+<footer>
+  © 2026 Watt Wave Technologies. All Rights Reserved.
+</footer>
+
+<script>
+  // --- TURBINE VISUALIZATION ENGINE ---
+
+  const canvasHero = document.getElementById('turbineCanvasHero');
+  const ctxHero = canvasHero.getContext('2d');
+  canvasHero.width = 600; canvasHero.height = 600;
+
+  const canvasV1 = document.getElementById('turbineCanvasV1');
+  const ctxV1 = canvasV1.getContext('2d');
+  canvasV1.width = 500; canvasV1.height = 350; 
+
+  const canvasV2 = document.getElementById('turbineCanvasV2');
+  const ctxV2 = canvasV2.getContext('2d');
+  canvasV2.width = 500; canvasV2.height = 350; 
+
+  let angle = 0;
+
+  // Function to draw V1 (Artistic, White, Irregular)
+  function drawV1(ctx, cx, cy, size) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    // 4 Irregular Artistic Blades
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate((Math.PI * 2 / 4) * i);
+      
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      // Irregular curve for artistic look
+      ctx.bezierCurveTo(size * 0.4, -size * 0.3, size * 0.8, -size * 0.5, size, 0);
+      ctx.bezierCurveTo(size * 0.8, size * 0.1, size * 0.4, size * 0.1, 0, 0);
+      
+      // White/Silver Gradient
+      const grad = ctx.createLinearGradient(0, 0, size, 0);
+      grad.addColorStop(0, '#e6f0ff');
+      grad.addColorStop(0.5, '#ffffff');
+      grad.addColorStop(1, '#9fb3d1');
+      
+      ctx.fillStyle = grad;
+      ctx.fill();
+      
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      
+      ctx.restore();
+    }
+
+    // Center Hub (Small)
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.1, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Function to draw V2 (Turbine, Metallic, Multi-blade)
+  function drawV2(ctx, cx, cy, size) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    // 8 Blades for high-performance look
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate((Math.PI * 2 / 8) * i);
+      
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      // Sharp, angled blade
+      ctx.lineTo(size * 0.9, -size * 0.1);
+      ctx.lineTo(size, 0);
+      ctx.lineTo(size * 0.9, size * 0.1);
+      ctx.closePath();
+      
+      // Dark Metal Gradient
+      const grad = ctx.createLinearGradient(0, 0, size, 0);
+      grad.addColorStop(0, '#2c3e50');
+      grad.addColorStop(0.5, '#8899a6');
+      grad.addColorStop(1, '#2c3e50');
+      
+      ctx.fillStyle = grad;
+      ctx.fill();
+      
+      ctx.strokeStyle = 'rgba(0, 212, 255, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      
+      ctx.restore();
+    }
+
+    // Center Hub (Tech circle)
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f2546';
+    ctx.fill();
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function animate() {
+    // Clear everything
+    ctxHero.clearRect(0, 0, canvasHero.width, canvasHero.height);
+    ctxV1.clearRect(0, 0, canvasV1.width, canvasV1.height);
+    ctxV2.clearRect(0, 0, canvasV2.width, canvasV2.height);
+
+    // Draw Hero (Uses V2 style)
+    drawV2(ctxHero, 300, 300, 240);
+
+    // Draw Process V1 (Artistic)
+    drawV1(ctxV1, 250, 175, 130);
+
+    // Draw Process V2 (Turbine)
+    drawV2(ctxV2, 250, 175, 130);
+
+    angle += 0.03; // Global spin speed
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+
+</body>
+</html>
